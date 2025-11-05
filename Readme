@@ -1,0 +1,57 @@
+To run your offline voice-based LLM assistant on macOS, you’ll follow a similar process as on Linux (Ubuntu), but with macOS-specific dependencies and adjustments. Here is the complete step-by-step setup guide tailored for macOS:
+
+✅ 1. Install Homebrew (if not already installed)
+Homebrew is the package manager you'll use to install most tools.
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+✅ 2. Install Python & Tools
+Install Python 3.10+ and essential build tools.
+brew install python@3.10 portaudio ffmpeg git
+python3 -m pip install --upgrade pip setuptools wheel
+
+✅ 3. Set Up a Virtual Environment (Recommended)
+python3 -m venv venv
+source venv/bin/activate
+
+✅ 4. Install Python Dependencies
+Install required packages:
+pip install sounddevice webrtcvad numpy scipy requests faster-whisper TTS
+If torch isn't installed automatically (sometimes happens on Mac):
+pip install torch --extra-index-url https://download.pytorch.org/whl/cpu
+
+✅ 5. Test Audio Input/Output
+Make sure your mic and speakers are accessible:
+python3 -c "import sounddevice as sd; print(sd.query_devices())"
+If you face mic issues, go to System Preferences → Security & Privacy → Microphone and allow Terminal access.
+
+✅ 6. Download Coqui TTS Model (Optional, if not already downloaded)
+Run this once to preload the model:
+from TTS.api import TTS
+tts = TTS("tts_models/en/ljspeech/tacotron2-DDC")
+
+✅ 7. Ensure LM Studio is Installed and Running
+    1. Download and install LM Studio for macOS.
+    2. Run it and load the gemma-2-2b-it or google/gemma-3-12b model.
+    3. Make sure “OpenAI-compatible API” is enabled under settings (it runs at http://localhost:1234).
+    4. Test via terminal:
+curl http://localhost:1234/v1/models
+You should see your loaded model listed.
+
+✅ 8. Create and Run Your Script
+Save your provided Python script as live_chat.py, and then run it:
+python3 live_chat.py
+✅ It will:
+    • Listen to voice
+    • Transcribe with faster-whisper
+    • Send to LM Studio (running locally)
+    • Get a response
+    • Speak it using Coqui TTS
+
+🧠 Notes:
+    • If audio isn't playing, you can replace aplay with macOS's built-in afplay:
+      os.system("afplay response.wav")
+    • For GUI version, install tkinter with:
+      brew install python-tk
+    • If Coqui TTS fails on large outputs, consider limiting the number of tokens in LLM response or chunking the TTS input.
+
+Would you like a bundled .sh installer script for this macOS setup?
